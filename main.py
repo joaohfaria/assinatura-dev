@@ -2,6 +2,9 @@ from flask import Flask
 import os
 from dotenv import load_dotenv
 from rotas_saude import saude_bp
+from database import criar_tabelas
+from admin import criar_admin
+
 
 load_dotenv()
 FLASK_DEBUG = os.getenv('FLASK_DEBUG') == '1'
@@ -11,6 +14,9 @@ app.secret_key = os.getenv('SECRET_KEY')
 
 if not app.secret_key:
     raise RuntimeError("SECRET_KEY nao definido. Por favor, defina a variável de ambiente SECRET_KEY.")
+
+criar_tabelas()
+criar_admin()
 
 app.register_blueprint(saude_bp)
 

@@ -1,0 +1,12 @@
+### Saúde
+GET http://127.0.0.1:5000/api/saude
+
+### Cadastro certo
+POST http://127.0.0.1:5000/api/cadastro
+Content-Type: application/json
+
+{
+  "nome": "Aluno Teste",
+  "email": "aluno@teste.local",
+  "senha": "12345678"
+}

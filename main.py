@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from rotas_saude import saude_bp
 from database import criar_tabelas
 from admin import criar_admin
-
+from rotas_auth import cadastro
 
 load_dotenv()
 FLASK_DEBUG = os.getenv('FLASK_DEBUG') == '1'
@@ -19,6 +19,7 @@ criar_tabelas()
 criar_admin()
 
 app.register_blueprint(saude_bp)
+app.register_blueprint(cadastro)
 
 if __name__ == '__main__':
     app.run(debug=FLASK_DEBUG, host='0.0.0.0')

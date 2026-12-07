@@ -1,5 +1,5 @@
-from flask import Blueprint, request
-from werkzeug.security import generate_password_hash
+from flask import Blueprint, request, session as sessao
+from werkzeug.security import generate_password_hash, check_password_hash
 from conexao import conectar
 
 auth_bp = Blueprint('auth', __name__)
@@ -46,3 +46,44 @@ def cadastro():
             db.close()
 
     return {"id": novo_id, "nome": nome, "email": email}, 201
+
+@auth_bp.route('/api/login', methods=['POST'])
+def login():
+    dados = request.get_json(silent=True) or {}
+    
+    email = dados.get("email")
+    senha = dados.get("senha")
+    
+    if not all([email, senha]):
+        return{"erro": "Preencha e-mail e senha."}, 400
+    
+    email = email.strip().lower()
+    
+    db = None
+    try:
+        db = conectar()
+        cursor = db.cursor()
+        
+        cursor.execute("SELECT id, nome, senha_hash, papel FROM usuarios WHERE email = %s ", (email,))
+        
+        encontrado = cursor.fetchone()
+        #encontrado[0] = id, [1] = nome, [2] = senha_hash, [3] = papel
+        
+        if not encontrado or not check_password_hash(encontrado[2], senha):
+            return{"erro": "E-mail ou senha inválidos."}, 401
+        
+        
+    finally:
+        if db:
+            db.close()
+            
+    sessao.clear()
+    sessao['usuario_id'] = encontrado[0]
+    sessao['papel'] = encontrado[3]
+
+    return {"id": encontrado[0], "nome": encontrado[1], "papel": encontrado[3]}, 200
+    
+@auth_bp.route('/api/logout', methods=['POST'])
+def logout():
+    sessao.clear()
+    return {"mensagem": "Até logo"}, 200

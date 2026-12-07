@@ -10,3 +10,39 @@ Content-Type: application/json
   "email": "aluno@teste.local",
   "senha": "12345678"
 }
+
+### Login certo
+POST http://127.0.0.1:5000/api/login
+Content-Type: application/json
+
+{
+  "email": "aluno@teste.local",
+  "senha": "12345678"
+}
+
+### Login com senha errada
+POST http://127.0.0.1:5000/api/login
+Content-Type: application/json
+
+{
+  "email": "aluno@teste.local",
+  "senha": "senhaerrada"
+}
+
+### Login com e-mail que não existe
+POST http://127.0.0.1:5000/api/login
+Content-Type: application/json
+
+{
+  "email": "ninguem@teste.local",
+  "senha": "12345678"
+}
+
+### Login com corpo vazio
+POST http://127.0.0.1:5000/api/login
+Content-Type: application/json
+
+{}
+
+### Logout
+POST http://127.0.0.1:5000/api/logout

@@ -6,8 +6,8 @@ Sistema de assinatura mensal para uma academia fictícia. O aluno escolhe um pla
 
 ## Andamento
 
-- [x] Fase 0: estrutura, Flask e rota de saúde
-- [ ] Fase 1: cadastro, login e logout
+- [x] Fase 0: estrutura, Flask, banco e pytest
+- [ ] Fase 1: cadastro, login e logout *(em andamento: cadastro, login e logout prontos)*
 - [ ] Fase 2: planos
 - [ ] Fase 3: assinatura com pagamento simulado
 - [ ] Fase 4: Stripe em modo de teste e webhooks
@@ -35,29 +35,47 @@ O planejamento completo (regras, tabelas e rotas) está em [PLANEJAMENTO.md](PLA
 | Parte | Tecnologia | Situação |
 |-------|------------|----------|
 | Back-end | Python e Flask, como API que devolve JSON | em uso |
-| Banco | PostgreSQL (Neon) | fase 0 |
-| Testes | pytest | fase 0 |
+| Banco | PostgreSQL (Neon) | em uso |
+| Testes | pytest | em uso |
 | Pagamentos | Stripe em modo de teste | fase 4 |
 | Front-end | React com Vite | fase 5 |
 
+## Rotas prontas
+
+| Método | Rota | O que faz |
+|--------|------|-----------|
+| GET | `/api/saude` | confere se a API e o banco estão respondendo |
+| POST | `/api/cadastro` | cria a conta de aluno |
+| POST | `/api/login` | entra e guarda o usuário na sessão |
+| POST | `/api/logout` | sai |
+
 ## Decisões técnicas
 
-Decisões tomadas no planejamento, antes de escrever o código. Esta seção cresce conforme o projeto avança.
+Decisões tomadas no planejamento e durante o desenvolvimento. Esta seção cresce conforme o projeto avança.
 
 - **A assinatura só é ativada pelo aviso do Stripe (webhook), nunca pela página de sucesso.** Qualquer pessoa pode abrir o endereço da página de sucesso na mão. O aviso do Stripe chega com uma assinatura secreta que a API confere.
 - **Cada aviso do Stripe é processado uma vez só.** O Stripe pode mandar o mesmo aviso mais de uma vez; a API guarda o código de cada um e ignora os repetidos, para não registrar um pagamento em dobro.
 - **Dinheiro em centavos, como número inteiro.** R$ 89,00 é guardado como 8900. É como o Stripe trabalha, e número inteiro não tem problema de arredondamento.
 - **Pagamento simulado antes do Stripe.** O ciclo inteiro da assinatura funciona e é testado primeiro sem depender de um serviço externo; depois o pagamento simulado é trocado pelo Stripe.
 - **Flask só como API.** O back-end devolve apenas JSON e o React cuida das telas, o que separa as duas partes e permite testar a API sozinha.
+- **Login com a mesma mensagem de erro para e-mail e senha.** Se a API dissesse "este e-mail não existe", qualquer pessoa poderia descobrir quem tem conta. Por isso as duas falhas respondem "E-mail ou senha inválidos."
+- **E-mail padronizado em minúsculas.** O cadastro e o login transformam o e-mail antes de usar, para `Aluno@Teste.com` e `aluno@teste.com` serem a mesma conta.
 
 ## Estrutura atual
 
 ```
 assinatura-dev/
-├── main.py            cria o app e registra as rotas
-├── rotas_saude.py     GET /api/saude
+├── main.py              cria o app, as tabelas, o admin e registra as rotas
+├── conexao.py           conexão com o PostgreSQL
+├── database.py          criação das tabelas
+├── admin.py             cria o administrador inicial a partir do .env
+├── rotas_saude.py       GET /api/saude
+├── rotas_auth.py        cadastro, login e logout
+├── tests/               testes com pytest
+├── pytest.ini
+├── requisicoes.http     pedidos prontos para testar a API (REST Client)
 ├── requirements.txt
-├── .env.exemplo       variáveis necessárias (sem valores)
+├── .env.exemplo         variáveis necessárias (sem valores)
 └── PLANEJAMENTO.md
 ```
 
@@ -68,7 +86,7 @@ git clone https://github.com/joaohfaria/assinatura-dev.git
 cd assinatura-dev
 python -m venv venv
 venv\Scripts\activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 copy .env.exemplo .env
 ```
 
@@ -78,4 +96,10 @@ Preencha os valores do `.env` e rode:
 python main.py
 ```
 
-Confira em `http://127.0.0.1:5000/api/saude`. A resposta deve ser `{"status": "ok"}`.
+Confira em `http://127.0.0.1:5000/api/saude`. A resposta deve ser `{"status": "ok", "banco": "ok"}`.
+
+Para testar as outras rotas, abra o `requisicoes.http` no VS Code com a extensão REST Client e clique em **Send Request** acima de cada pedido. Os testes automáticos rodam com:
+
+```bash
+python -m pytest -v
+```

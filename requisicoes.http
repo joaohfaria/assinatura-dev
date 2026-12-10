@@ -1,7 +1,12 @@
+# ============ SAÚDE ============
+
 ### Saúde
 GET http://127.0.0.1:5000/api/saude
 
-### Cadastro certo
+
+# ============ CADASTRO ============
+
+### Cadastro certo (na 1ª vez: 201. Da 2ª em diante: 409, porque o e-mail já existe)
 POST http://127.0.0.1:5000/api/cadastro
 Content-Type: application/json
 
@@ -11,7 +16,36 @@ Content-Type: application/json
   "senha": "12345678"
 }
 
-### Login certo
+### Cadastro com senha curta (400)
+POST http://127.0.0.1:5000/api/cadastro
+Content-Type: application/json
+
+{
+  "nome": "Aluno Teste",
+  "email": "outro@teste.local",
+  "senha": "123"
+}
+
+### Cadastro com e-mail sem @ (400)
+POST http://127.0.0.1:5000/api/cadastro
+Content-Type: application/json
+
+{
+  "nome": "Aluno Teste",
+  "email": "emailinvalido",
+  "senha": "12345678"
+}
+
+### Cadastro com corpo vazio (400)
+POST http://127.0.0.1:5000/api/cadastro
+Content-Type: application/json
+
+{}
+
+
+# ============ LOGIN ============
+
+### Login certo (200)
 POST http://127.0.0.1:5000/api/login
 Content-Type: application/json
 
@@ -20,7 +54,7 @@ Content-Type: application/json
   "senha": "12345678"
 }
 
-### Login com senha errada
+### Login com senha errada (401)
 POST http://127.0.0.1:5000/api/login
 Content-Type: application/json
 
@@ -29,7 +63,7 @@ Content-Type: application/json
   "senha": "senhaerrada"
 }
 
-### Login com e-mail que não existe
+### Login com e-mail que não existe (401, mesma mensagem da senha errada)
 POST http://127.0.0.1:5000/api/login
 Content-Type: application/json
 
@@ -38,11 +72,21 @@ Content-Type: application/json
   "senha": "12345678"
 }
 
-### Login com corpo vazio
+### Login com corpo vazio (400)
 POST http://127.0.0.1:5000/api/login
 Content-Type: application/json
 
 {}
 
-### Logout
+
+# ============ QUEM ESTÁ LOGADO ============
+# Ordem para testar: Logout → Me (401) → Login certo → Me (200) → Logout → Me (401)
+
+### Me
+GET http://127.0.0.1:5000/api/me
+
+
+# ============ LOGOUT ============
+
+### Logout (200)
 POST http://127.0.0.1:5000/api/logout

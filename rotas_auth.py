@@ -1,6 +1,7 @@
 from flask import Blueprint, request, session as sessao
 from werkzeug.security import generate_password_hash, check_password_hash
 from conexao import conectar
+from seguranca import exigir_login
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -87,3 +88,36 @@ def login():
 def logout():
     sessao.clear()
     return {"mensagem": "Até logo"}, 200
+
+@auth_bp.route('/api/me', methods=['GET'])
+def me():
+    erro = exigir_login()
+    
+    if erro:
+        return erro
+    
+    db = None
+    try:
+        db = conectar()
+        cursor = db.cursor()
+        
+        cursor.execute("SELECT id, nome, email, papel FROM usuarios WHERE id = %s", (sessao['usuario_id'],))
+    
+        usuario = cursor.fetchone()
+        
+        if not usuario:
+            sessao.clear()
+            return{"erro": "Por favor, efetue login."}, 401
+
+    finally:
+        if db:
+            db.close()  
+            
+    return {"id": usuario[0], "nome": usuario[1], "email": usuario[2], "papel": usuario[3]}, 200     
+        
+    
+    
+
+
+    
+    

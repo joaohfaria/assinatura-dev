@@ -15,7 +15,20 @@ def criar_tabelas():
             papel TEXT NOT NULL DEFAULT 'aluno' CHECK (papel IN('aluno', 'admin')),
             criado_em TIMESTAMPTZ NOT NULL DEFAULT now()
             )""")
-    
+
+        cursor.execute("""CREATE TABLE IF NOT EXISTS planos(
+            id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+            nome TEXT NOT NULL UNIQUE,
+            descricao TEXT NOT NULL,
+            preco_centavos INTEGER NOT NULL CHECK (preco_centavos > 0),
+            ativo BOOLEAN NOT NULL DEFAULT TRUE,
+            stripe_price_id TEXT 
+            )""")
+        
+        #cursor.execute(
+            #"INSERT INTO planos (nome, descricao, preco_centavos) VALUES (%s, %s, %s) ON CONFLICT (nome) DO NOTHING"
+            #)
+        
         db.commit()
     
     finally:
@@ -23,3 +36,4 @@ def criar_tabelas():
             db.close()
     
     print("Banco pronto.")
+

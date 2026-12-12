@@ -25,9 +25,20 @@ def criar_tabelas():
             stripe_price_id TEXT 
             )""")
         
-        #cursor.execute(
-            #"INSERT INTO planos (nome, descricao, preco_centavos) VALUES (%s, %s, %s) ON CONFLICT (nome) DO NOTHING"
-            #)
+        cursor.execute(
+            "INSERT INTO planos (nome, descricao, preco_centavos) VALUES (%s, %s, %s) ON CONFLICT (nome) DO NOTHING",
+            ("Básico", "Musculação", 8900)
+        )
+        
+        cursor.execute(
+            "INSERT INTO planos (nome, descricao, preco_centavos) VALUES (%s, %s, %s) ON CONFLICT (nome) DO NOTHING",
+            ("Completo", "Musculação e aulas coletivas", 12900)
+        )
+        
+        cursor.execute(
+            "INSERT INTO planos (nome, descricao, preco_centavos) VALUES (%s, %s, %s) ON CONFLICT (nome) DO NOTHING",
+            ("Premium", "Tudo do Completo e avaliação física todo mês", 16900)
+        )
         
         db.commit()
     

@@ -90,3 +90,6 @@ GET http://127.0.0.1:5000/api/me
 
 ### Logout (200)
 POST http://127.0.0.1:5000/api/logout
+
+### Planos (200, público)
+GET http://127.0.0.1:5000/api/planos

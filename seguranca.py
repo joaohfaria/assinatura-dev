@@ -6,3 +6,14 @@ def exigir_login():
     
     return None
     
+def exigir_admin():
+    erro = exigir_login()
+   
+    if erro:
+        return erro
+    
+    if sessao['papel'] != 'admin':
+            return{"erro" : "Por favor, apenas administradores tem acesso."}, 403
+        
+    return None
+    

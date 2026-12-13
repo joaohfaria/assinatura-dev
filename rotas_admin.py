@@ -1,0 +1,50 @@
+from flask import Blueprint, request
+from conexao import conectar
+from seguranca import exigir_admin
+
+admin_bp = Blueprint('admin', __name__)
+
+@admin_bp.route('/api/admin/planos', methods=['POST'])
+def criar_plano():
+    erro = exigir_admin()
+        
+    if erro:
+        return erro
+    
+    dados = request.get_json(silent=True) or {}
+    
+    nome = dados.get("nome")
+    descricao = dados.get("descricao")
+    preco_centavos = dados.get("preco_centavos")
+    
+    if not all([nome, descricao]):
+        return {"erro": "Preencha nome, descricao e preço."}, 400
+    
+    if not isinstance(preco_centavos, int) or preco_centavos <= 0:
+        return {"erro": "O preço precisa ser um número inteiro maior que zero, em centavos."}, 400
+    
+    db = None
+    try:
+        db = conectar()
+        cursor = db.cursor()
+        
+        cursor.execute(
+            "SELECT id FROM planos WHERE nome = %s ", (nome,))
+        if cursor.fetchone():
+            return {"erro": "Já existe um plano com esse nome."}, 409
+        
+        cursor.execute("INSERT INTO planos (nome, descricao, preco_centavos) VALUES (%s, %s, %s) RETURNING id",
+                    (nome, descricao, preco_centavos))
+        
+        novo_id = cursor.fetchone()[0]
+        
+        db.commit()
+        
+    finally:
+        if db:
+            db.close()
+            
+    return {"id": novo_id, "nome": nome, "descricao": descricao, "preco_centavos": preco_centavos }, 201
+                       
+        
+        

@@ -1,6 +1,7 @@
 from flask import Blueprint, request
 from conexao import conectar
 from seguranca import exigir_admin
+from validacoes import validar_plano
 
 admin_bp = Blueprint('admin', __name__)
 

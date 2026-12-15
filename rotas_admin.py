@@ -47,5 +47,26 @@ def criar_plano():
             
     return {"id": novo_id, "nome": nome, "descricao": descricao, "preco_centavos": preco_centavos }, 201
                        
-        
-        
+@admin_bp.route('/api/admin/planos/<int:plano_id>/desativar', methods=['POST'])
+def desativar_plano(plano_id):
+    erro = exigir_admin()
+
+    if erro:
+        return erro
+
+    db = None
+    try:
+        db = conectar()
+        cursor = db.cursor()
+
+        cursor.execute("UPDATE planos SET ativo = FALSE WHERE id = %s", (plano_id,))
+
+        if cursor.rowcount == 0:
+            return {"erro": "Plano não encontrado."}, 404
+
+        db.commit()
+    finally:
+        if db:
+            db.close()
+
+    return {"mensagem": "Plano desativado."}, 200        

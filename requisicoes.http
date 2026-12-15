@@ -1,3 +1,5 @@
+@plano_id = 4
+
 # ============ SAÚDE ============
 
 ### Saúde
@@ -93,3 +95,29 @@ POST http://127.0.0.1:5000/api/logout
 
 ### Planos (200, público)
 GET http://127.0.0.1:5000/api/planos
+
+### Editar plano (admin)
+PUT http://127.0.0.1:5000/api/admin/planos/{{plano_id}}
+Content-Type: application/json
+
+{
+  "nome": "Plano Teste",
+  "descricao": "Descrição editada",
+  "preco_centavos": 7500
+}
+
+### Editar plano que não existe (404)
+PUT http://127.0.0.1:5000/api/admin/planos/9999
+Content-Type: application/json
+
+{
+  "nome": "Não existe",
+  "descricao": "Teste",
+  "preco_centavos": 1000
+}
+
+### Desativar plano (admin)
+POST http://127.0.0.1:5000/api/admin/planos/{{plano_id}}/desativar
+
+### Desativar plano que não existe (404)
+POST http://127.0.0.1:5000/api/admin/planos/9999/desativar

@@ -121,3 +121,13 @@ POST http://127.0.0.1:5000/api/admin/planos/{{plano_id}}/desativar
 
 ### Desativar plano que não existe (404)
 POST http://127.0.0.1:5000/api/admin/planos/9999/desativar
+
+### Editar plano que não existe (404)
+PUT http://127.0.0.1:5000/api/admin/planos/9999
+Content-Type: application/json
+
+{
+  "nome": "Não existe",
+  "descricao": "Teste",
+  "preco_centavos": 1000
+}

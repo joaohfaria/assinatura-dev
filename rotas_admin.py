@@ -69,4 +69,44 @@ def desativar_plano(plano_id):
         if db:
             db.close()
 
-    return {"mensagem": "Plano desativado."}, 200        
+    return {"mensagem": "Plano desativado."}, 200    
+
+@admin_bp.route('/api/admin/planos/<int:plano_id>', methods=['PUT'])
+def editar_plano(plano_id):
+    erro = exigir_admin()
+
+    if erro:
+        return erro
+
+    dados = request.get_json(silent=True) or {}
+
+    nome = dados.get("nome")
+    descricao = dados.get("descricao")
+    preco_centavos = dados.get("preco_centavos")
+
+    erro_validacao = validar_plano(dados)
+    if erro_validacao:
+        return {"erro": erro_validacao}, 400
+
+    db = None
+    try:
+        db = conectar()
+        cursor = db.cursor()
+
+        cursor.execute("SELECT id FROM planos WHERE nome = %s AND id != %s", (nome, plano_id))
+        if cursor.fetchone():
+            return {"erro": "Já existe outro plano com esse nome."}, 409
+
+        cursor.execute(
+            "UPDATE planos SET nome = %s, descricao = %s, preco_centavos = %s WHERE id = %s",
+            (nome, descricao, preco_centavos, plano_id)
+        )
+        if cursor.rowcount == 0:
+            return {"erro": "Plano não encontrado."}, 404
+
+        db.commit()
+    finally:
+        if db:
+            db.close()
+
+    return {"id": plano_id, "nome": nome, "descricao": descricao, "preco_centavos": preco_centavos}, 200    

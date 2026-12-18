@@ -7,8 +7,8 @@ Sistema de assinatura mensal para uma academia fictícia. O aluno escolhe um pla
 ## Andamento
 
 - [x] Fase 0: estrutura, Flask, banco e pytest
-- [ ] Fase 1: cadastro, login e logout *(em andamento: cadastro, login e logout prontos)*
-- [ ] Fase 2: planos
+- [x] Fase 1: cadastro, login, logout e `/api/me`, com testes
+- [ ] Fase 2: planos *(em andamento: listagem pública e criar, editar e desativar pelo admin prontos; faltam os testes)*
 - [ ] Fase 3: assinatura com pagamento simulado
 - [ ] Fase 4: Stripe em modo de teste e webhooks
 - [ ] Fase 5: front-end em React
@@ -42,12 +42,17 @@ O planejamento completo (regras, tabelas e rotas) está em [PLANEJAMENTO.md](PLA
 
 ## Rotas prontas
 
-| Método | Rota | O que faz |
-|--------|------|-----------|
-| GET | `/api/saude` | confere se a API e o banco estão respondendo |
-| POST | `/api/cadastro` | cria a conta de aluno |
-| POST | `/api/login` | entra e guarda o usuário na sessão |
-| POST | `/api/logout` | sai |
+| Método | Rota | Quem pode | O que faz |
+|--------|------|-----------|-----------|
+| GET | `/api/saude` | qualquer um | confere se a API e o banco estão respondendo |
+| POST | `/api/cadastro` | qualquer um | cria a conta de aluno |
+| POST | `/api/login` | qualquer um | entra e guarda o usuário na sessão |
+| POST | `/api/logout` | qualquer um | sai |
+| GET | `/api/me` | logado | mostra quem está logado |
+| GET | `/api/planos` | qualquer um | lista os planos ativos, do mais barato ao mais caro |
+| POST | `/api/admin/planos` | admin | cria um plano |
+| PUT | `/api/admin/planos/<id>` | admin | edita um plano |
+| POST | `/api/admin/planos/<id>/desativar` | admin | tira o plano da vitrine sem apagar |
 
 ## Decisões técnicas
 
@@ -60,6 +65,9 @@ Decisões tomadas no planejamento e durante o desenvolvimento. Esta seção cres
 - **Flask só como API.** O back-end devolve apenas JSON e o React cuida das telas, o que separa as duas partes e permite testar a API sozinha.
 - **Login com a mesma mensagem de erro para e-mail e senha.** Se a API dissesse "este e-mail não existe", qualquer pessoa poderia descobrir quem tem conta. Por isso as duas falhas respondem "E-mail ou senha inválidos."
 - **E-mail padronizado em minúsculas.** O cadastro e o login transformam o e-mail antes de usar, para `Aluno@Teste.com` e `aluno@teste.com` serem a mesma conta.
+- **Planos são desativados, nunca apagados.** As assinaturas vão apontar para os planos. Apagar um plano que alguém assina quebraria o histórico; desativado, ele só some da vitrine.
+- **401 e 403 são respostas diferentes.** 401 quer dizer "faça login"; 403 quer dizer "você está logado, mas não tem permissão". As duas guardas ficam em `seguranca.py`, e a de administrador reaproveita a de login.
+- **As regras de um plano válido ficam num lugar só.** A validação (nome, descrição e preço inteiro maior que zero) está em `validacoes.py` e é usada tanto para criar quanto para editar.
 
 ## Estrutura atual
 
@@ -71,6 +79,10 @@ assinatura-dev/
 ├── admin.py             cria o administrador inicial a partir do .env
 ├── rotas_saude.py       GET /api/saude
 ├── rotas_auth.py        cadastro, login e logout
+├── rotas_planos.py      GET /api/planos (público)
+├── rotas_admin.py       criar, editar e desativar planos (admin)
+├── seguranca.py         exigir_login() e exigir_admin()
+├── validacoes.py        regras de um plano válido
 ├── tests/               testes com pytest
 ├── pytest.ini
 ├── requisicoes.http     pedidos prontos para testar a API (REST Client)

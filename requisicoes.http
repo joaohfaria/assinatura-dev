@@ -131,3 +131,6 @@ Content-Type: application/json
   "descricao": "Teste",
   "preco_centavos": 1000
 }
+
+### Todos os planos, inclusive desativados (admin)
+GET http://127.0.0.1:5000/api/admin/planos

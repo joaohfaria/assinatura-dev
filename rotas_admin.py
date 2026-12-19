@@ -110,3 +110,36 @@ def editar_plano(plano_id):
             db.close()
 
     return {"id": plano_id, "nome": nome, "descricao": descricao, "preco_centavos": preco_centavos}, 200    
+
+@admin_bp.route('/api/admin/planos', methods=['GET'])
+def listar_todos_planos():
+    erro = exigir_admin()
+
+    if erro:
+        return erro
+
+    db = None
+    try:
+        db = conectar()
+        cursor = db.cursor()
+
+        cursor.execute(
+            "SELECT id, nome, descricao, preco_centavos, ativo FROM planos ORDER BY preco_centavos"
+        )
+        linhas = cursor.fetchall()
+        # cada linha: [0] id, [1] nome, [2] descricao, [3] preco_centavos, [4] ativo
+
+        lista = []
+        for linha in linhas:
+            lista.append({
+                "id": linha[0],
+                "nome": linha[1],
+                "descricao": linha[2],
+                "preco_centavos": linha[3],
+                "ativo": linha[4]
+            })
+    finally:
+        if db:
+            db.close()
+
+    return {"planos": lista}, 200

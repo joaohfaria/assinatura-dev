@@ -23,5 +23,14 @@ app.register_blueprint(saude_bp)
 app.register_blueprint(auth_bp)
 app.register_blueprint(planos_bp)
 
+@app.errorhandler(404)
+def nao_encontrado(erro):
+    return {"erro": "Rota não encontrada."}, 404
+
+
+@app.errorhandler(405)
+def metodo_nao_permitido(erro):
+    return {"erro": "Método não permitido nesta rota."}, 405
+
 if __name__ == '__main__':
     app.run(debug=FLASK_DEBUG, host='0.0.0.0')

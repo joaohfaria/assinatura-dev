@@ -134,3 +134,9 @@ Content-Type: application/json
 
 ### Todos os planos, inclusive desativados (admin)
 GET http://127.0.0.1:5000/api/admin/planos
+
+### Rota que não existe (404 em JSON)
+GET http://127.0.0.1:5000/api/naoexiste
+
+### Método errado (405 em JSON)
+GET http://127.0.0.1:5000/api/login

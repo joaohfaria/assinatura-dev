@@ -59,3 +59,38 @@ def email_cadastro():
     yield CADASTRO_EMAIL
     apagar_usuario(CADASTRO_EMAIL)
     
+
+ADMIN_TESTE_EMAIL = "pytest_admin@teste.local"
+ADMIN_TESTE_SENHA = "senha_admin_teste_123"
+
+
+@pytest.fixture
+def admin_teste():
+    apagar_usuario(ADMIN_TESTE_EMAIL)
+
+    db = None
+    try:
+        db = conectar()
+        cursor = db.cursor()
+        cursor.execute(
+            "INSERT INTO usuarios (nome, email, senha_hash, papel) VALUES (%s, %s, %s, %s)",
+            ("Admin Pytest", ADMIN_TESTE_EMAIL, generate_password_hash(ADMIN_TESTE_SENHA), "admin")
+        )
+        db.commit()
+    finally:
+        if db:
+            db.close()
+
+    yield {"email": ADMIN_TESTE_EMAIL, "senha": ADMIN_TESTE_SENHA}
+
+    apagar_usuario(ADMIN_TESTE_EMAIL)
+
+
+@pytest.fixture
+def cliente_admin(client, admin_teste):
+    client.post("/api/login", json={
+        "email": admin_teste["email"],
+        "senha": admin_teste["senha"]
+    })
+    return client
+    

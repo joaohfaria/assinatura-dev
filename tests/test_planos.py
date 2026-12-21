@@ -30,4 +30,11 @@ def test_aluno_nao_cria_plano(client, aluno_teste):
         "preco_centavos": 1000
     })
 
-    assert resposta.status_code == 403    
+    assert resposta.status_code == 403 
+    
+
+def test_admin_lista_todos_planos(cliente_admin):
+    resposta = cliente_admin.get("/api/admin/planos")
+     
+    assert resposta.status_code == 200
+     

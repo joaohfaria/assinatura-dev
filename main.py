@@ -6,6 +6,7 @@ from database import criar_tabelas
 from admin import criar_admin
 from rotas_auth import auth_bp
 from rotas_planos import planos_bp
+from rotas_admin import admin_bp
 
 load_dotenv()
 FLASK_DEBUG = os.getenv('FLASK_DEBUG') == '1'
@@ -22,6 +23,7 @@ criar_admin()
 app.register_blueprint(saude_bp)
 app.register_blueprint(auth_bp)
 app.register_blueprint(planos_bp)
+app.register_blueprint(admin_bp)
 
 @app.errorhandler(404)
 def nao_encontrado(erro):

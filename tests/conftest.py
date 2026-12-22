@@ -93,4 +93,26 @@ def cliente_admin(client, admin_teste):
         "senha": admin_teste["senha"]
     })
     return client
+
+
+PLANO_TESTE_NOME = "PYTEST Plano"
+
+
+def apagar_plano(nome):
+    db = None
+    try:
+        db = conectar()
+        cursor = db.cursor()
+        cursor.execute("DELETE FROM planos WHERE nome = %s", (nome,))
+        db.commit()
+    finally:
+        if db:
+            db.close()
+
+
+@pytest.fixture
+def nome_plano_teste():
+    apagar_plano(PLANO_TESTE_NOME)
+    yield PLANO_TESTE_NOME
+    apagar_plano(PLANO_TESTE_NOME)
     

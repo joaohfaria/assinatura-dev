@@ -8,7 +8,7 @@ Sistema de assinatura mensal para uma academia fictícia. O aluno escolhe um pla
 
 - [x] Fase 0: estrutura, Flask, banco e pytest
 - [x] Fase 1: cadastro, login, logout e `/api/me`, com testes
-- [ ] Fase 2: planos *(em andamento: listagem pública e criar, editar e desativar pelo admin prontos; faltam os testes)*
+- [x] Fase 2: planos (listagem pública e criar, editar e desativar pelo admin, com testes)
 - [ ] Fase 3: assinatura com pagamento simulado
 - [ ] Fase 4: Stripe em modo de teste e webhooks
 - [ ] Fase 5: front-end em React
